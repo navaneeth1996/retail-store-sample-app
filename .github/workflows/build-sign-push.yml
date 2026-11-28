@@ -38,7 +38,7 @@ jobs:
       - uses: aws-actions/amazon-ecr-login@v2
 
       - name: SCA (Trivy fs)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: src/${{ matrix.service }}
@@ -56,7 +56,7 @@ jobs:
           echo "tag=$TAG"     >> "$GITHUB_OUTPUT"
 
       - name: Image scan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.build.outputs.image }}:${{ steps.build.outputs.tag }}
           severity: HIGH,CRITICAL

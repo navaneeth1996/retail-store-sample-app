@@ -16,12 +16,12 @@ data "aws_iam_policy_document" "github_trust" {
       type        = "Federated"
       identifiers = [aws_iam_openid_connect_provider.github.arn]
     }
-    condition {                      # only tokens meant for AWS STS
+    condition { # only tokens meant for AWS STS
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:aud"
       values   = ["sts.amazonaws.com"]
     }
-    condition {                      # ONLY your repo can assume this role
+    condition { # ONLY your repo can assume this role
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
       values   = ["repo:${var.github_repo}:*"]
@@ -38,21 +38,21 @@ data "aws_iam_policy_document" "ci" {
   statement {
     sid       = "EcrAuth"
     actions   = ["ecr:GetAuthorizationToken"]
-    resources = ["*"]                         # this action has no resource-level scoping
+    resources = ["*"] # this action has no resource-level scoping
   }
   statement {
-    sid    = "EcrPush"
+    sid = "EcrPush"
     actions = [
       "ecr:BatchCheckLayerAvailability", "ecr:InitiateLayerUpload",
       "ecr:UploadLayerPart", "ecr:CompleteLayerUpload", "ecr:PutImage",
       "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer",
     ]
-    resources = [for r in aws_ecr_repository.service : r.arn]   # only your 5 repos
+    resources = [for r in aws_ecr_repository.service : r.arn] # only your 5 repos
   }
   statement {
     sid       = "CosignSign"
     actions   = ["kms:Sign", "kms:GetPublicKey", "kms:DescribeKey"]
-    resources = [aws_kms_key.cosign.arn]       # only the cosign key
+    resources = [aws_kms_key.cosign.arn] # only the cosign key
   }
 }
 
