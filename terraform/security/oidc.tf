@@ -21,10 +21,12 @@ data "aws_iam_policy_document" "github_trust" {
       variable = "token.actions.githubusercontent.com:aud"
       values   = ["sts.amazonaws.com"]
     }
-    condition { # ONLY your repo can assume this role
+    condition { # ONLY your repo can assume this role.
+      # This repo's GitHub OIDC emits the immutable-ID subject form
+      # (repo:<owner>@<ownerId>/<repo>@<repoId>:...), so match with @* wildcards.
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:*"]
+      values   = ["repo:${split("/", var.github_repo)[0]}@*/${split("/", var.github_repo)[1]}@*:*"]
     }
   }
 }
