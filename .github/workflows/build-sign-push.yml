@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-[200~gh run rerun 46157048648 --repo navaneeth1996/retail-store-sample-app --failed      - name: AWS creds via OIDC
+      - name: AWS creds via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
@@ -38,7 +38,7 @@ jobs:
       - uses: aws-actions/amazon-ecr-login@v2
 
       - name: SCA (Trivy fs)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: src/${{ matrix.service }}
@@ -56,7 +56,7 @@ jobs:
           echo "tag=$TAG"     >> "$GITHUB_OUTPUT"
 
       - name: Image scan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.build.outputs.image }}:${{ steps.build.outputs.tag }}
           severity: HIGH,CRITICAL
@@ -72,6 +72,7 @@ jobs:
           echo "ref=$IMAGE@$DIGEST" >> "$GITHUB_OUTPUT"
 
       - uses: sigstore/cosign-installer@v3
+
       - name: Sign (cosign + KMS)
         run: cosign sign --yes --key "${{ vars.COSIGN_KMS }}" "${{ steps.push.outputs.ref }}"
 
@@ -81,5 +82,6 @@ jobs:
           image: ${{ steps.push.outputs.ref }}
           format: cyclonedx-json
           output-file: sbom-${{ matrix.service }}.json
+
       - uses: actions/upload-artifact@v4
         with: { name: "sbom-${{ matrix.service }}", path: "sbom-${{ matrix.service }}.json" }
