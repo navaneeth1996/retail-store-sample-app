@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/navaneeth1996/retail-store-sample-app/compare/v1.6.3...v1.7.0) (2026-11-28)
+
+
+### Features
+
+* **terraform:** Add ECR security module with image scanning and lifecycle policies ([#2](https://github.com/navaneeth1996/retail-store-sample-app/issues/2)) ([15d1175](https://github.com/navaneeth1996/retail-store-sample-app/commit/15d1175f02a9f6c2219143723ce746d8441728c5))
+
 ## [1.6.3](https://github.com/aws-containers/retail-store-sample-app/compare/v1.6.2...v1.6.3) (2026-09-25)
 
 
