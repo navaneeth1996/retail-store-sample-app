@@ -1,0 +1,85 @@
+name: build-sign-push
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", ".github/workflows/build-sign-push.yml"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+
+  build-sign-push:
+    needs: secret-scan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [ui, catalog, cart, orders, checkout]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: AWS creds via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - name: SCA (Trivy fs)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: src/${{ matrix.service }}
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+          ignore-unfixed: true
+
+      - name: Build
+        id: build
+        run: |
+          IMAGE="${{ vars.ECR_REGISTRY }}/retail-store-sample-${{ matrix.service }}"
+          TAG="${GITHUB_SHA::7}"
+          docker build -t "$IMAGE:$TAG" "src/${{ matrix.service }}"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG"     >> "$GITHUB_OUTPUT"
+
+      - name: Image scan (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.build.outputs.image }}:${{ steps.build.outputs.tag }}
+          severity: HIGH,CRITICAL
+          exit-code: "0"
+          ignore-unfixed: true
+
+      - name: Push + capture digest
+        id: push
+        run: |
+          IMAGE="${{ steps.build.outputs.image }}"; TAG="${{ steps.build.outputs.tag }}"
+          docker push "$IMAGE:$TAG"
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:$TAG" | cut -d@ -f2)
+          echo "ref=$IMAGE@$DIGEST" >> "$GITHUB_OUTPUT"
+
+      - uses: sigstore/cosign-installer@v3
+      - name: Sign (cosign + KMS)
+        run: cosign sign --yes --key "${{ vars.COSIGN_KMS }}" "${{ steps.push.outputs.ref }}"
+
+      - name: SBOM (syft)
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ steps.push.outputs.ref }}
+          format: cyclonedx-json
+          output-file: sbom-${{ matrix.service }}.json
+      - uses: actions/upload-artifact@v4
+        with: { name: "sbom-${{ matrix.service }}", path: "sbom-${{ matrix.service }}.json" }
