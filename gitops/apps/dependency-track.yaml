@@ -35,8 +35,20 @@ spec:
             size: 10Gi
         frontend:
           enabled: true
+          apiBaseUrl: ""          # empty => SPA calls /api on the same host (routed to apiserver)
         ingress:
-          enabled: false
+          enabled: true
+          ingressClassName: alb
+          hostname: ""            # catch-all rule; reach it via the ALB DNS name
+          annotations:
+            alb.ingress.kubernetes.io/scheme: internet-facing
+            alb.ingress.kubernetes.io/target-type: ip
+            alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+            alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:780233962660:certificate/be992939-da3c-4460-97ab-14ca61e79b38
+            alb.ingress.kubernetes.io/healthcheck-path: /
+            alb.ingress.kubernetes.io/backend-protocol: HTTP
+            # IP-restricted admin plane: ONLY these /32s can reach DT (never 0.0.0.0/0)
+            alb.ingress.kubernetes.io/inbound-cidrs: 52.95.75.26/32,13.234.6.195/32
   destination:
     server: https://kubernetes.default.svc
     namespace: dependency-track
