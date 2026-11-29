@@ -14,8 +14,13 @@ data "aws_subnets" "private" {
   }
 }
 
+data "aws_vpc" "this" {
+  id = data.aws_eks_cluster.this.vpc_config[0].vpc_id
+}
+
 locals {
   vpc_id         = data.aws_eks_cluster.this.vpc_config[0].vpc_id
   node_sg_id     = data.aws_eks_cluster.this.vpc_config[0].cluster_security_group_id
+  vpc_cidr       = data.aws_vpc.this.cidr_block
   private_subnet = data.aws_subnets.private.ids[0]
 }
