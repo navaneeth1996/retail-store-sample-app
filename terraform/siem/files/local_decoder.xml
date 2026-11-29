@@ -1,0 +1,8 @@
+<decoder name="falco">
+  <prematch>Falco\p\d+\p: </prematch>
+</decoder>
+<decoder name="falco-json">
+  <parent>falco</parent>
+  <prematch>Falco\p\d+\p: </prematch>
+  <plugin_decoder offset="after_prematch">JSON_Decoder</plugin_decoder>
+</decoder>

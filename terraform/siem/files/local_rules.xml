@@ -1,0 +1,43 @@
+<group name="falco,">
+
+  <rule id="100200" level="0">
+    <decoded_as>falco</decoded_as>
+    <description>Falco event (base, silent)</description>
+  </rule>
+
+  <rule id="100201" level="3">
+    <if_sid>100200</if_sid>
+    <field name="priority">Notice|Informational|Debug</field>
+    <description>Falco $(priority): $(rule) [ns=$(output_fields.k8s.ns.name) pod=$(output_fields.k8s.pod.name)]</description>
+  </rule>
+
+  <rule id="100202" level="8">
+    <if_sid>100200</if_sid>
+    <field name="priority">Warning</field>
+    <description>Falco WARNING: $(rule) [ns=$(output_fields.k8s.ns.name) pod=$(output_fields.k8s.pod.name) cmd=$(output_fields.proc.cmdline)]</description>
+  </rule>
+
+  <rule id="100203" level="12">
+    <if_sid>100200</if_sid>
+    <field name="priority">Error|Critical|Alert|Emergency</field>
+    <description>Falco CRITICAL: $(rule) [ns=$(output_fields.k8s.ns.name) pod=$(output_fields.k8s.pod.name) cmd=$(output_fields.proc.cmdline)]</description>
+  </rule>
+
+  <rule id="100210" level="10">
+    <if_sid>100202</if_sid>
+    <field name="rule">Shell spawned in retail app pod</field>
+    <description>Shell in retail pod $(output_fields.k8s.ns.name)/$(output_fields.k8s.pod.name) by $(output_fields.user.name): $(output_fields.proc.cmdline)</description>
+    <mitre><id>T1059</id></mitre>
+    <group>shell,mitre_execution,</group>
+  </rule>
+
+  <rule id="100211" level="10">
+    <if_sid>100201</if_sid>
+    <field name="rule">Terminal shell in container</field>
+    <field name="output_fields.k8s.ns.name">ui|catalog|cart|checkout|orders</field>
+    <description>Interactive shell in app pod $(output_fields.k8s.ns.name)/$(output_fields.k8s.pod.name) by $(output_fields.user.name)</description>
+    <mitre><id>T1059</id></mitre>
+    <group>shell,mitre_execution,</group>
+  </rule>
+
+</group>

@@ -1,3 +1,10 @@
+# Custom Wazuh config baked into the instance so a rebuild reprovisions it
+# (Falco decoder + graded rules). Kept as files so they are reviewable/diffable.
+locals {
+  wazuh_decoder = file("${path.module}/files/local_decoder.xml")
+  wazuh_rules   = file("${path.module}/files/local_rules.xml")
+}
+
 # Latest Amazon Linux 2023 AMI (x86_64)
 data "aws_ami" "al2023" {
   most_recent = true
@@ -28,13 +35,21 @@ resource "aws_instance" "wazuh" {
     encrypted   = true
   }
 
-  # Self-install Wazuh all-in-one on first boot. Logs to /var/log/wazuh-install.log.
+  # Self-install Wazuh all-in-one on first boot, then apply our Falco decoder,
+  # graded rules, and the syslog <remote> listener. Logs to /var/log/wazuh-install.log.
   user_data = <<-EOT
     #!/bin/bash
     set -euxo pipefail
     cd /root
     curl -sO https://packages.wazuh.com/4.12/wazuh-install.sh
     bash wazuh-install.sh -a -i > /var/log/wazuh-install.log 2>&1
+
+    echo '${base64encode(local.wazuh_decoder)}' | base64 -d > /var/ossec/etc/decoders/local_decoder.xml
+    echo '${base64encode(local.wazuh_rules)}'   | base64 -d > /var/ossec/etc/rules/local_rules.xml
+
+    sed -i 's#</ossec_config>#  <remote><connection>syslog</connection><port>514</port><protocol>tcp</protocol><allowed-ips>${local.vpc_cidr}</allowed-ips></remote>\n</ossec_config>#' /var/ossec/etc/ossec.conf
+
+    systemctl restart wazuh-manager
   EOT
 
   tags = {
