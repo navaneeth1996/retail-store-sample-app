@@ -1,0 +1,21 @@
+# The "app of apps" root. Point ArgoCD at this ONE Application; it syncs the
+# gitops/apps/ folder, which contains the child Applications (the 5 services +
+# the security policy). ArgoCD then creates/manages all of them.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/navaneeth1996/retail-store-sample-app
+    targetRevision: main
+    path: gitops/apps
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

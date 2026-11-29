@@ -1,0 +1,18 @@
+# ArgoCD Application that keeps the Kyverno image-signature policy in sync
+# from Git (so the policy is GitOps-managed, not a manual kubectl apply).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: security-policies
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/navaneeth1996/retail-store-sample-app
+    targetRevision: main
+    path: gitops/policies
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kyverno
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

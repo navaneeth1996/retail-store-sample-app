@@ -1,0 +1,35 @@
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: verify-ecr-image-signatures
+spec:
+  validationActions: [Deny]        # Deny = block; use [Audit] to only report
+  failurePolicy: Fail
+  webhookConfiguration:
+    timeoutSeconds: 30
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ['']
+        apiVersions: ['v1']
+        operations: ['CREATE', 'UPDATE']
+        resources: ['pods']
+    namespaceSelector:            # ONLY app namespaces -> never touches kube-system/argocd/kyverno
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [ui, catalog, carts, checkout, orders]
+  matchImageReferences:
+    - glob: '780233962660.dkr.ecr.us-east-1.amazonaws.com/retail-store-sample-*'
+  attestors:
+    - name: cosign
+      cosign:
+        key:
+          data: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE/A4YqUo/qGt0TS1MUeXnQWW8cXOt
+            3lloFQ8cDmN8zOE1Vmfa7qkIWHsWZ6vNQLwifaBB5gwrMetEnc3Ihs9+7Q==
+            -----END PUBLIC KEY-----
+  validations:
+    - expression: >-
+        images.containers.map(image, verifyImageSignatures(image, [attestors.cosign])).all(e, e > 0)
+      message: 'Image is not signed by the required cosign key'

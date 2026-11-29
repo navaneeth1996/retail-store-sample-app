@@ -1,0 +1,124 @@
+# Five ArgoCD Applications — one per microservice.
+# Each points at that service's in-repo Helm chart and overrides the image to
+# your PRIVATE ECR + a signed tag. ArgoCD renders the chart and syncs it.
+# In-memory persistence (chart defaults) for now; datastores wired later.
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ui
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/navaneeth1996/retail-store-sample-app
+    targetRevision: main
+    path: src/ui/chart
+    helm:
+      parameters:
+        - name: image.repository
+          value: 780233962660.dkr.ecr.us-east-1.amazonaws.com/retail-store-sample-ui
+        - name: image.tag
+          value: "3fe48f3"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ui
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: catalog
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/navaneeth1996/retail-store-sample-app
+    targetRevision: main
+    path: src/catalog/chart
+    helm:
+      parameters:
+        - name: image.repository
+          value: 780233962660.dkr.ecr.us-east-1.amazonaws.com/retail-store-sample-catalog
+        - name: image.tag
+          value: "3fe48f3"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: catalog
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cart
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/navaneeth1996/retail-store-sample-app
+    targetRevision: main
+    path: src/cart/chart
+    helm:
+      parameters:
+        - name: image.repository
+          value: 780233962660.dkr.ecr.us-east-1.amazonaws.com/retail-store-sample-cart
+        - name: image.tag
+          value: "3fe48f3"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: carts
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: orders
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/navaneeth1996/retail-store-sample-app
+    targetRevision: main
+    path: src/orders/chart
+    helm:
+      parameters:
+        - name: image.repository
+          value: 780233962660.dkr.ecr.us-east-1.amazonaws.com/retail-store-sample-orders
+        - name: image.tag
+          value: "3fe48f3"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: orders
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: checkout
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/navaneeth1996/retail-store-sample-app
+    targetRevision: main
+    path: src/checkout/chart
+    helm:
+      parameters:
+        - name: image.repository
+          value: 780233962660.dkr.ecr.us-east-1.amazonaws.com/retail-store-sample-checkout
+        - name: image.tag
+          value: "3fe48f3"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: checkout
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
