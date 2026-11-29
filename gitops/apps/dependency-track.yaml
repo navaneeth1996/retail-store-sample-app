@@ -20,6 +20,14 @@ spec:
             name: dtrack-db
             usernameKey: username
             passwordKey: password
+        secretManagement:
+          provider: database
+          database:
+            kek:
+              mode: config
+              existingSecret:
+                name: dtrack-kek
+                key: kek
         fileStorage:
           provider: local
           local:
