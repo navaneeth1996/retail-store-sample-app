@@ -1,0 +1,20 @@
+title = "retail-store-sample-app gitleaks config"
+
+# Start from gitleaks' built-in ruleset, then add a narrowly-scoped allowlist.
+[extend]
+useDefault = true
+
+[allowlist]
+description = """
+Upstream sample-app demo manifests ship intentional, non-production demo
+credentials (DB passwords for the in-repo demo), and are public in
+aws-containers/retail-store-sample-app. These are surfaced only by the
+full-history scan that workflow_dispatch triggers. Scoped to those sample
+manifest paths ONLY — a real secret introduced anywhere else still fails CI.
+"""
+paths = [
+  '''dist/kubernetes/deploy\.ya?ml''',
+  '''deploy/kubernetes/kustomize/.*secrets\.ya?ml''',
+  # Vendored Yarn package-manager binary (a hash in its minified code, not a secret)
+  '''(^|/)\.yarn/releases/yarn-.*\.cjs''',
+]
