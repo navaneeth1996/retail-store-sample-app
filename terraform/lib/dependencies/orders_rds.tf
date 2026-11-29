@@ -4,7 +4,7 @@ module "orders_rds" {
 
   name           = "${var.environment_name}-orders"
   engine         = "aurora-postgresql"
-  engine_version = "15.10"
+  engine_version = "15.17" # was 15.10; AWS auto-upgraded the minor version, align config to reality
   instance_class = "db.t3.medium"
 
   instances = {
