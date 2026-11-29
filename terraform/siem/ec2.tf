@@ -33,7 +33,7 @@ resource "aws_instance" "wazuh" {
     #!/bin/bash
     set -euxo pipefail
     cd /root
-    curl -sO https://packages.wazuh.com/4.x/wazuh-install.sh
+    curl -sO https://packages.wazuh.com/4.12/wazuh-install.sh
     bash wazuh-install.sh -a -i > /var/log/wazuh-install.log 2>&1
   EOT
 
