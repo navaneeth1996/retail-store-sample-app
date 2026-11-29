@@ -31,14 +31,9 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with: { terraform_version: "1.10.3" }
 
-      - name: IaC security scan (Trivy config — ALL terraform modules)
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: config
-          scan-ref: terraform     # scan the whole terraform/ tree (siem + security + eks/default + lib)
-          severity: HIGH,CRITICAL
-          exit-code: "0"          # REPORT-ONLY: never fails the job (eks/default/lib will have many findings)
-
+      # IaC scanning is handled by the dedicated iac-scan.yml workflow (scans ALL
+      # terraform modules on any terraform/** change). Kept out of here so this
+      # workflow stays focused on siem plan/apply.
       - name: fmt
         run: terraform -chdir=${{ env.TF_DIR }} fmt -check -recursive
       - name: init

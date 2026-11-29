@@ -1,0 +1,27 @@
+name: iac-scan
+
+# Scans ALL terraform modules on ANY terraform change. Static (reads .tf only),
+# so no AWS credentials needed. Report-only for now (exit-code 0) — flip to "1"
+# per-module once findings are triaged, to turn it into a hard gate.
+on:
+  pull_request:
+    paths: ["terraform/**"]
+  push:
+    branches: [main]
+    paths: ["terraform/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  trivy-iac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy IaC scan (all terraform modules)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: terraform
+          severity: HIGH,CRITICAL
+          exit-code: "0"
