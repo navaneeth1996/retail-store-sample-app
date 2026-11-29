@@ -1,0 +1,74 @@
+# Minimal in-cluster PostgreSQL for Dependency-Track (lab).
+# Service name MUST be "postgresql" to match the chart's default
+# database.jdbcUrl (jdbc:postgresql://postgresql:5432/dtrack).
+# Credentials come from the Secret "dtrack-db" (created out-of-band, NOT in git).
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgresql
+  namespace: dependency-track
+  labels:
+    app: postgresql
+spec:
+  clusterIP: None            # headless; single-replica StatefulSet
+  selector:
+    app: postgresql
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgresql
+  namespace: dependency-track
+spec:
+  serviceName: postgresql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgresql
+  template:
+    metadata:
+      labels:
+        app: postgresql
+    spec:
+      securityContext:
+        fsGroup: 999           # postgres uid in the official image
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: dtrack
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: dtrack-db
+                  key: username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dtrack-db
+                  key: password
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "dtrack", "-d", "dtrack"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: gp2
+        resources:
+          requests:
+            storage: 10Gi

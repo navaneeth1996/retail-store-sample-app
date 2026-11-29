@@ -1,0 +1,39 @@
+# ArgoCD Application: OWASP Dependency-Track (Helm chart 2.10.0).
+# Uses the in-cluster PostgreSQL (service "postgresql") + Secret "dtrack-db".
+# Ingress is OFF here: bring it up private (ClusterIP), verify via port-forward,
+# THEN add the IP-restricted ALB in Step 2 (private-by-default order).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dependency-track
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://dependencytrack.github.io/helm-charts
+    chart: dependency-track
+    targetRevision: 2.10.0
+    helm:
+      values: |
+        database:
+          existingSecret:
+            name: dtrack-db
+            usernameKey: username
+            passwordKey: password
+        fileStorage:
+          provider: local
+          local:
+            storageClassName: gp2
+            size: 10Gi
+        frontend:
+          enabled: true
+        ingress:
+          enabled: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dependency-track
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

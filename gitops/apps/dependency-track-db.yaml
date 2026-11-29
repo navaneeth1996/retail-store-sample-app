@@ -1,0 +1,20 @@
+# ArgoCD Application: the in-cluster PostgreSQL for Dependency-Track.
+# Syncs the raw manifests under gitops/dependency-track-db/.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dependency-track-db
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/navaneeth1996/retail-store-sample-app
+    targetRevision: main
+    path: gitops/dependency-track-db
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dependency-track
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions:
+      - CreateNamespace=true
