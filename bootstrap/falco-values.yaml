@@ -7,7 +7,13 @@ driver:
   kind: modern_ebpf          # eBPF probe; works on AL2023 nodes
 tty: true
 falcosidekick:
-  enabled: true              # forwards alerts onward (Wazuh/SNS in Stage 8)
+  enabled: true              # forwards alerts onward
+  config:
+    syslog:                  # ship Falco alerts to the Wazuh SIEM
+      host: "10.0.10.135"    # wazuh_private_ip
+      port: "514"
+      protocol: tcp
+      format: json           # send raw JSON so Wazuh can decode the fields
 
 # Mount the git/ArgoCD-managed custom-rules ConfigMap into the rules.d dir that
 # Falco already scans (it's in the chart's default rules_files). optional:true so
