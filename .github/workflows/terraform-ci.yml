@@ -1,0 +1,71 @@
+name: terraform-ci
+
+# PR  -> fmt/validate + IaC scan + PLAN (read-only role), no changes applied
+# main -> APPLY (privileged role), only after merge
+on:
+  pull_request:
+    paths: ["terraform/siem/**", ".github/workflows/terraform-ci.yml"]
+  push:
+    branches: [main]
+    paths: ["terraform/siem/**", ".github/workflows/terraform-ci.yml"]
+
+permissions:
+  id-token: write        # OIDC assume
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  TF_DIR: terraform/siem
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: AWS creds (terraform-plan, read-only)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.TF_PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: "1.10.3" }
+
+      - name: IaC security scan (Trivy config — ALL terraform modules)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: terraform     # scan the whole terraform/ tree (siem + security + eks/default + lib)
+          severity: HIGH,CRITICAL
+          exit-code: "0"          # REPORT-ONLY: never fails the job (eks/default/lib will have many findings)
+
+      - name: fmt
+        run: terraform -chdir=${{ env.TF_DIR }} fmt -check -recursive
+      - name: init
+        run: terraform -chdir=${{ env.TF_DIR }} init -input=false
+      - name: validate
+        run: terraform -chdir=${{ env.TF_DIR }} validate
+      - name: plan
+        run: |
+          terraform -chdir=${{ env.TF_DIR }} plan -no-color -input=false | tee /tmp/plan.txt
+          {
+            echo '### Terraform plan — siem';
+            echo '```';
+            tail -c 60000 /tmp/plan.txt;
+            echo '```';
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: AWS creds (terraform-apply, privileged)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.TF_APPLY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: "1.10.3" }
+      - run: terraform -chdir=${{ env.TF_DIR }} init -input=false
+      - run: terraform -chdir=${{ env.TF_DIR }} apply -auto-approve -input=false
