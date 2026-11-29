@@ -26,6 +26,11 @@ spec:
   syncPolicy:
     automated: { prune: true, selfHeal: true }
     syncOptions: [CreateNamespace=true]
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/template/spec/containers/0/image   # Kyverno pins image to digest; ignore that drift
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -50,6 +55,11 @@ spec:
   syncPolicy:
     automated: { prune: true, selfHeal: true }
     syncOptions: [CreateNamespace=true]
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/template/spec/containers/0/image   # Kyverno pins image to digest; ignore that drift
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -74,6 +84,11 @@ spec:
   syncPolicy:
     automated: { prune: true, selfHeal: true }
     syncOptions: [CreateNamespace=true]
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/template/spec/containers/0/image   # Kyverno pins image to digest; ignore that drift
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -98,6 +113,11 @@ spec:
   syncPolicy:
     automated: { prune: true, selfHeal: true }
     syncOptions: [CreateNamespace=true]
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/template/spec/containers/0/image   # Kyverno pins image to digest; ignore that drift
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -122,3 +142,8 @@ spec:
   syncPolicy:
     automated: { prune: true, selfHeal: true }
     syncOptions: [CreateNamespace=true]
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/template/spec/containers/0/image   # Kyverno pins image to digest; ignore that drift
