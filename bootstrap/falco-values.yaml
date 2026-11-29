@@ -12,11 +12,12 @@ falcosidekick:
 # Mount the git/ArgoCD-managed custom-rules ConfigMap into the rules.d dir that
 # Falco already scans (it's in the chart's default rules_files). optional:true so
 # the pod starts even before ArgoCD has created the ConfigMap.
-extraVolumes:
-  - name: falco-custom-rules
-    configMap:
-      name: falco-custom-rules
-      optional: true
-extraVolumeMounts:
-  - name: falco-custom-rules
-    mountPath: /etc/falco/rules.d
+mounts:
+  volumes:
+    - name: falco-custom-rules
+      configMap:
+        name: falco-custom-rules
+        optional: true
+  volumeMounts:
+    - name: falco-custom-rules
+      mountPath: /etc/falco/rules.d
