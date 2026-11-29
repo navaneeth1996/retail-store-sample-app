@@ -20,6 +20,15 @@ spec:
           value: 780233962660.dkr.ecr.us-east-1.amazonaws.com/retail-store-sample-ui
         - name: image.tag
           value: "3fe48f3"
+      values: |
+        ingress:
+          enabled: true
+          className: alb
+          annotations:
+            alb.ingress.kubernetes.io/scheme: internet-facing
+            alb.ingress.kubernetes.io/target-type: ip
+            alb.ingress.kubernetes.io/healthcheck-path: /actuator/health/liveness
+          hosts: []
   destination:
     server: https://kubernetes.default.svc
     namespace: ui
