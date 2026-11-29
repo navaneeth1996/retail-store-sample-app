@@ -1,0 +1,17 @@
+# ArgoCD Application: the public API-only ALB ingress for Dependency-Track.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dependency-track-api-ingress
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/navaneeth1996/retail-store-sample-app
+    targetRevision: main
+    path: gitops/dependency-track-api
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dependency-track
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

@@ -1,0 +1,39 @@
+# Public, API-ONLY ALB for Dependency-Track.
+# Exposes ONLY the two endpoints GitHub Actions needs, both of which are gated
+# by keyless OIDC (token-exchange + signed-BOM upload). The admin UI is NOT on
+# this ALB — it stays on the IP-restricted ingress created by the Helm chart.
+# inbound-cidrs is 0.0.0.0/0 BY DESIGN (runners come from GitHub's ~8350 rotating
+# ranges, which cannot fit in a security group); exposure is limited to these two
+# authenticated paths, not the admin plane.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dependency-track-api-public
+  namespace: dependency-track
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:780233962660:certificate/be992939-da3c-4460-97ab-14ca61e79b38
+    alb.ingress.kubernetes.io/backend-protocol: HTTP
+    alb.ingress.kubernetes.io/healthcheck-path: /api/version
+    alb.ingress.kubernetes.io/inbound-cidrs: 0.0.0.0/0
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /api/v2/oauth/token
+            pathType: Prefix
+            backend:
+              service:
+                name: dependency-track-api-server
+                port:
+                  name: web
+          - path: /api/v1/bom
+            pathType: Prefix
+            backend:
+              service:
+                name: dependency-track-api-server
+                port:
+                  name: web
