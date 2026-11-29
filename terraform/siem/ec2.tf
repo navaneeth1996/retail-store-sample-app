@@ -49,6 +49,8 @@ resource "aws_instance" "wazuh" {
 
     sed -i 's#</ossec_config>#  <remote><connection>syslog</connection><port>514</port><protocol>tcp</protocol><allowed-ips>${local.vpc_cidr}</allowed-ips></remote>\n</ossec_config>#' /var/ossec/etc/ossec.conf
 
+    sed -i 's#</ossec_config>#  <wodle name="aws-s3"><disabled>no</disabled><interval>10m</interval><run_on_start>yes</run_on_start><bucket type="guardduty"><name>${aws_s3_bucket.findings.bucket}</name></bucket></wodle>\n</ossec_config>#' /var/ossec/etc/ossec.conf
+
     systemctl restart wazuh-manager
   EOT
 

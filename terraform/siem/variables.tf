@@ -25,3 +25,9 @@ variable "name_prefix" {
   type    = string
   default = "wazuh-siem"
 }
+
+variable "guardduty_detector_id" {
+  description = "Existing GuardDuty detector id (enabled via CLI) to attach the S3 export to"
+  type        = string
+  default     = "6cd113d71e049806a6b5ee5dd62139c5"
+}

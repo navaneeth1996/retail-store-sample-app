@@ -35,6 +35,12 @@ data "aws_iam_policy_document" "wazuh_findings" {
     actions   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"]
     resources = [aws_sqs_queue.findings.arn]
   }
+  # Decrypt GuardDuty findings that were exported SSE-KMS with the gd key.
+  statement {
+    sid       = "DecryptFindings"
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
+    resources = [aws_kms_key.gd.arn]
+  }
 }
 
 resource "aws_iam_role_policy" "wazuh_findings" {
