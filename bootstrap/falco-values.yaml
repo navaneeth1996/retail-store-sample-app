@@ -1,0 +1,22 @@
+# Falco controller — installed via `helm install` (manual, like the Kyverno controller).
+# Custom rules are NOT put here; they live in git as a ConfigMap (gitops/falco-rules/)
+# synced by ArgoCD and mounted below. watch_config_files (default true) hot-reloads them.
+#   helm install falco falcosecurity/falco -n falco --create-namespace \
+#     --version 9.2.2 -f bootstrap/falco-values.yaml
+driver:
+  kind: modern_ebpf          # eBPF probe; works on AL2023 nodes
+tty: true
+falcosidekick:
+  enabled: true              # forwards alerts onward (Wazuh/SNS in Stage 8)
+
+# Mount the git/ArgoCD-managed custom-rules ConfigMap into the rules.d dir that
+# Falco already scans (it's in the chart's default rules_files). optional:true so
+# the pod starts even before ArgoCD has created the ConfigMap.
+extraVolumes:
+  - name: falco-custom-rules
+    configMap:
+      name: falco-custom-rules
+      optional: true
+extraVolumeMounts:
+  - name: falco-custom-rules
+    mountPath: /etc/falco/rules.d
