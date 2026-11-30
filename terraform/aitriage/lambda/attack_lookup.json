@@ -1,0 +1,16 @@
+{
+  "T1059": {"name": "Command and Scripting Interpreter", "tactic": "Execution"},
+  "T1078": {"name": "Valid Accounts", "tactic": "Persistence / Privilege Escalation / Initial Access"},
+  "T1098": {"name": "Account Manipulation", "tactic": "Persistence"},
+  "T1136": {"name": "Create Account", "tactic": "Persistence"},
+  "T1562": {"name": "Impair Defenses", "tactic": "Defense Evasion"},
+  "T1070": {"name": "Indicator Removal", "tactic": "Defense Evasion"},
+  "T1087": {"name": "Account Discovery", "tactic": "Discovery"},
+  "T1046": {"name": "Network Service Discovery", "tactic": "Discovery"},
+  "T1565": {"name": "Data Manipulation", "tactic": "Impact"},
+  "T1496": {"name": "Resource Hijacking", "tactic": "Impact"},
+  "T1552": {"name": "Unsecured Credentials", "tactic": "Credential Access"},
+  "T1552.005": {"name": "Cloud Instance Metadata API", "tactic": "Credential Access"},
+  "T1611": {"name": "Escape to Host", "tactic": "Privilege Escalation"},
+  "T1610": {"name": "Deploy Container", "tactic": "Execution / Defense Evasion"}
+}

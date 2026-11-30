@@ -41,6 +41,12 @@ data "aws_iam_policy_document" "wazuh_findings" {
     actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
     resources = [aws_kms_key.gd.arn]
   }
+  # Ship high-severity alerts to the AI-triage queue (aitriage module, same account).
+  statement {
+    sid       = "ShipAlertsToTriageQueue"
+    actions   = ["sqs:SendMessage"]
+    resources = ["arn:aws:sqs:${var.region}:${data.aws_caller_identity.current.account_id}:ai-triage-input"]
+  }
 }
 
 resource "aws_iam_role_policy" "wazuh_findings" {
