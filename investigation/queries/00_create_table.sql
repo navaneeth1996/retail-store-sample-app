@@ -24,7 +24,7 @@ OUTPUTFORMAT 'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
 LOCATION 's3://ir-cloudtrail-logs-780233962660/AWSLogs/780233962660/CloudTrail/'
 TBLPROPERTIES (
   'projection.enabled'='true',
-  'projection.region.type'='enumerated',
+  'projection.region.type'='enum',
   'projection.region.values'='us-east-1,ap-southeast-2,us-west-2,eu-west-1,ap-southeast-1',
   'projection.date.type'='date',
   'projection.date.range'='2026/11/01,NOW',
