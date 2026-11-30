@@ -15,8 +15,9 @@ resource "aws_lambda_function" "triage" {
 
   environment {
     variables = {
-      SNS_TOPIC_ARN = aws_sns_topic.verdicts.arn
-      MODEL_ID      = var.model_id
+      SNS_TOPIC_ARN   = aws_sns_topic.verdicts.arn
+      MODEL_ID        = var.model_id
+      MIN_WAZUH_LEVEL = tostring(var.min_wazuh_level)
     }
   }
 

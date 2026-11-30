@@ -1,16 +1,12 @@
-# ---- Source B: SQS -> Lambda (with a level>=N body filter, defense-in-depth) ----
+# ---- Source B: SQS -> Lambda ----
+# No ESM filter: Wazuh (<level>10) and the integration script already gate at
+# level 10 before anything reaches this queue, and the handler re-checks
+# (MIN_WAZUH_LEVEL). A jsonencode-based numeric filter also escapes ">" to
+# ">", which is fragile; we rely on the three other gates instead.
 resource "aws_lambda_event_source_mapping" "wazuh" {
   event_source_arn = aws_sqs_queue.input.arn
   function_name    = aws_lambda_function.triage.arn
   batch_size       = 5
-
-  filter_criteria {
-    filter {
-      pattern = jsonencode({
-        body = { rule = { level = [{ numeric = [">=", var.min_wazuh_level] }] } }
-      })
-    }
-  }
 }
 
 # ---- Source A: CloudTrail risky actions -> EventBridge -> Lambda ----

@@ -12,6 +12,7 @@ import boto3
 import triage_core
 
 SNS_TOPIC = os.environ["SNS_TOPIC_ARN"]
+MIN_WAZUH_LEVEL = int(os.environ.get("MIN_WAZUH_LEVEL", "10"))
 _sns = boto3.client("sns")
 
 # CloudTrail actions we consider high-risk (drives severity_hint for source A).
@@ -29,6 +30,8 @@ def lambda_handler(event, context):
         for rec in event["Records"]:
             try:
                 alert = json.loads(rec["body"])
+                if int((alert.get("rule") or {}).get("level", 0)) < MIN_WAZUH_LEVEL:
+                    continue  # in-Lambda gate (replaces the ESM filter)
                 results.append(_process(normalize_wazuh(alert)))
             except Exception as e:                                 # one bad record shouldn't sink the batch
                 print("WAZUH record error:", type(e).__name__, str(e)[:300])
