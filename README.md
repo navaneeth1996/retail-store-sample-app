@@ -1,3 +1,13 @@
+> ## 🔐 This is a DevSecOps / AI-Security fork
+> This fork wraps a full defense-in-depth **DevSecOps pipeline**, runtime security
+> stack, and two **AI-security agent systems** (Amazon Bedrock + a Strands
+> multi-agent incident-response system) around the sample app.
+> **➡️ See [`DEVSECOPS.md`](./DEVSECOPS.md)** for the architecture, the 10-stage
+> pipeline, the security controls, the AI agents, and how to deploy it.
+> The rest of this README is the original upstream application documentation.
+
+---
+
 ![Banner](./docs/images/banner.png)
 
 <div align="center">
