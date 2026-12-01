@@ -12,7 +12,7 @@ variable "name_prefix" {
 # Terraform state bucket - low traffic, high value, a realistic disclosure target.
 variable "monitored_bucket" {
   type    = string
-  default = "retail-devsecops-tfstate-780233962660"
+  default = "" # empty -> defaults to this account's state bucket (see data.tf)
 }
 
 variable "log_retention_days" {

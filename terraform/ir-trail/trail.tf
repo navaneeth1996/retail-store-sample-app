@@ -13,7 +13,7 @@ resource "aws_cloudtrail" "ir" {
 
     data_resource {
       type   = "AWS::S3::Object"
-      values = ["arn:aws:s3:::${var.monitored_bucket}/"] # all objects in the bucket
+      values = ["arn:aws:s3:::${local.monitored_bucket}/"] # all objects in the bucket
     }
   }
 

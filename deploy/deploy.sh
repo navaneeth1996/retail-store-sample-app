@@ -44,7 +44,7 @@ tf security   -var="github_repo=$GITHUB_REPO"
 tf eks/default                                   # incl. EBS CSI addon (being added)
 tf siem
 tf ir-trail
-tf aitriage   -var="alert_email=$ALERT_EMAIL" -var="admin_cidrs=$ADMIN_CIDRS"
+tf aitriage   -var="alert_email=$ALERT_EMAIL"
 
 # capture outputs we need downstream
 ROLE_ARN="$(terraform -chdir=terraform/security output -raw github_actions_role_arn)"
@@ -58,7 +58,9 @@ deploy/bootstrap-cluster.sh                      # helm installs + root-app (bei
 deploy/make-secrets.sh                           # dtrack-db + dtrack-kek (being added)
 
 # ---------- 5. GitHub repo variables (for the CI workflows) ----------
-DTRACK_URL="$(terraform -chdir=terraform/aitriage output -raw dt_api_url 2>/dev/null || echo '')"
+# DT's public API URL comes from the ArgoCD-created ALB (not Terraform):
+DTRACK_URL="https://$(kubectl -n dependency-track get ingress dependency-track-api-public \
+  -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null || echo PENDING)"
 for kv in "AWS_REGION=$AWS_REGION" "AWS_ROLE_ARN=$ROLE_ARN" \
           "ECR_REGISTRY=$ECR_REGISTRY" "COSIGN_KMS=awskms:///alias/cosign-retail" \
           "DTRACK_URL=$DTRACK_URL"; do
