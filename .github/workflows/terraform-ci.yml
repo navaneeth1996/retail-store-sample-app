@@ -37,7 +37,12 @@ jobs:
       - name: fmt
         run: terraform -chdir=${{ env.TF_DIR }} fmt -check -recursive
       - name: init
-        run: terraform -chdir=${{ env.TF_DIR }} init -input=false
+        run: |
+          BUCKET="retail-devsecops-tfstate-$(aws sts get-caller-identity --query Account --output text)"
+          terraform -chdir=${{ env.TF_DIR }} init -input=false \
+            -backend-config="bucket=$BUCKET" \
+            -backend-config="key=siem/terraform.tfstate" \
+            -backend-config="region=${{ env.AWS_REGION }}"
       - name: validate
         run: terraform -chdir=${{ env.TF_DIR }} validate
       - name: plan
@@ -62,5 +67,11 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
       - uses: hashicorp/setup-terraform@v3
         with: { terraform_version: "1.10.3" }
-      - run: terraform -chdir=${{ env.TF_DIR }} init -input=false
+      - name: init
+        run: |
+          BUCKET="retail-devsecops-tfstate-$(aws sts get-caller-identity --query Account --output text)"
+          terraform -chdir=${{ env.TF_DIR }} init -input=false \
+            -backend-config="bucket=$BUCKET" \
+            -backend-config="key=siem/terraform.tfstate" \
+            -backend-config="region=${{ env.AWS_REGION }}"
       - run: terraform -chdir=${{ env.TF_DIR }} apply -auto-approve -input=false
